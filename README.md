@@ -8,7 +8,7 @@ The goal is to provide a consistent and reusable database infrastructure that po
 
 New database technologies can be added as future projects introduce different storage and persistence requirements.
 
-## 🚀 Initial Services
+## 🔧 Initial Services
 
 * 🐘 **PostgreSQL** — Shared relational database infrastructure with an isolated database for each project.
 * 🔴 **Redis** — Shared in-memory data infrastructure with project-level isolation.
@@ -23,3 +23,55 @@ New database technologies can be added as future projects introduce different st
 * 🧩 Application repositories remain independent from database infrastructure
 * ⚙️ Consistent database connection configuration across projects
 * ➕ Extensible to additional database technologies
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+* Docker and Docker Compose
+
+### Setup
+
+1. Clone this repository
+2. Copy `.env.example` to `.env` and update the values:
+
+```bash
+cp .env.example .env
+```
+
+3. Start the infrastructure:
+
+```bash
+docker compose up -d
+```
+
+### Adding a Project
+
+Run the provisioning script to create an isolated database and role:
+
+```bash
+./scripts/add-project.sh myproject
+```
+
+The script will output the connection string. Add it to your project's `.env` file:
+
+```bash
+DATABASE_URL=postgresql://myproject_user:<password>@localhost:5432/myproject_db
+REDIS_URL=redis://:<redis_password>@localhost:6379/0
+```
+
+### Connecting from a Project
+
+Add these environment variables to your project's `.env` file:
+
+```bash
+DATABASE_URL=postgresql://myproject_user:<password>@localhost:5432/myproject_db
+REDIS_URL=redis://:<redis_password>@localhost:6379/0
+```
+
+### Ports
+
+| Service  | Default Port |
+| -------- | ------------ |
+| PostgreSQL | 5432       |
+| Redis    | 6379         |
