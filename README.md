@@ -50,13 +50,13 @@ docker compose up -d
 Run the provisioning script to create an isolated database and role:
 
 ```bash
-./scripts/add-project.sh myproject
+./scripts/add-project.sh <project_name>
 ```
 
 The script will output the connection string. Add it to your project's `.env` file:
 
 ```bash
-DATABASE_URL=postgresql://myproject_user:<password>@localhost:5432/myproject_db
+DATABASE_URL=postgresql://<project_name>_user:<password>@localhost:5432/<project_name>_db
 REDIS_URL=redis://:<redis_password>@localhost:6379/0
 ```
 
@@ -65,7 +65,7 @@ REDIS_URL=redis://:<redis_password>@localhost:6379/0
 Add these environment variables to your project's `.env` file:
 
 ```bash
-DATABASE_URL=postgresql://myproject_user:<password>@localhost:5432/myproject_db
+DATABASE_URL=postgresql://<project_name>_user:<password>@localhost:5432/<project_name>_db
 REDIS_URL=redis://:<redis_password>@localhost:6379/0
 ```
 
