@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Use configured POSTGRES_PORT from .env, default to 5432 for backward compatibility.
+POSTGRES_PORT="${POSTGRES_PORT:-5432}"
+
 # Provisions an isolated PostgreSQL database and role for a project.
 #
 # Projects are provisioned on demand via this script instead of through
@@ -57,7 +60,7 @@ psql_query() {
   local query="$2"
   docker compose exec -T \
     -e PGPASSWORD="$POSTGRES_ADMIN_PASSWORD" \
-    postgres psql -h localhost -p 5432 -U "$POSTGRES_ADMIN_USER" -d "$db" -tAc "$query"
+    postgres psql -h localhost -p "${POSTGRES_PORT}" -U "$POSTGRES_ADMIN_USER" -d "$db" -tAc "$query"
 }
 
 verify_infrastructure() {
@@ -132,7 +135,7 @@ verify_project() {
 
   docker compose exec -T \
     -e PGPASSWORD="$pass" \
-    postgres psql -h localhost -p 5432 -U "$user" -d "$db" -c "
+    postgres psql -h localhost -p "${POSTGRES_PORT}" -U "$user" -d "$db" -c "
       CREATE TABLE _verify_test (id int);
       DROP TABLE _verify_test;
     " > /dev/null 2>&1
@@ -174,10 +177,10 @@ Project provisioned: ${project_name}
   Password: ${password}
 
 Connection string:
-  postgresql://${user_name}:${password}@localhost:5432/${db_name}
+  postgresql://${user_name}:${password}@localhost:${POSTGRES_PORT}/${db_name}
 
 Add to your project .env:
-  DATABASE_URL=postgresql://${user_name}:${password}@localhost:5432/${db_name}
+  DATABASE_URL=postgresql://${user_name}:${password}@localhost:${POSTGRES_PORT}/${db_name}
 
 EOF
 }

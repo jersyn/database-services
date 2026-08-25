@@ -10,8 +10,15 @@ New database technologies can be added as future projects introduce different st
 
 ## 🔧 Initial Services
 
-* 🐘 **PostgreSQL** — Shared relational database infrastructure with an isolated database for each project.
-* 🔴 **Redis** — Shared in-memory data infrastructure with project-level isolation.
+* 🐘 **PostgreSQL 18.x** — Shared relational database infrastructure with an isolated database for each project.
+* 🔴 **Redis 8.x** — Shared in-memory data infrastructure with project-level isolation.
+
+> **Note:** PostgreSQL and Redis use Docker major-version tags (`postgres:18-alpine`, `redis:8-alpine`). This intentionally allows minor and patch releases within the selected major version to be updated through the Docker image lifecycle. Major-version upgrades are performed explicitly as project maintenance updates.
+
+## 🔒 Isolation Model
+
+* **PostgreSQL**: Each project receives a dedicated database (`{project}_db`) and role (`{project}_user`). Projects must never share databases or roles.
+* **Redis**: Shared instance using project-level key namespaces for isolation. All keys must follow `<project>:<domain>:<key>` (e.g., `<project_name>:session:abc123`). Redis logical databases are not an isolation boundary.
 
 ## 📐 Principles
 
@@ -56,22 +63,19 @@ Run the provisioning script to create an isolated database and role:
 The script will output the connection string. Add it to your project's `.env` file:
 
 ```bash
-DATABASE_URL=postgresql://<project_name>_user:<password>@localhost:5432/<project_name>_db
-REDIS_URL=redis://:<redis_password>@localhost:6379/0
+DATABASE_URL=postgresql://<project_name>_user:<password>@localhost:<postgres_port>/<project_name>_db
+REDIS_URL=redis://:<redis_password>@localhost:<redis_port>/0
 ```
 
-### Connecting from a Project
+The `/0` Redis logical database is not an isolation boundary; project isolation is provided exclusively through key namespaces.
 
-Add these environment variables to your project's `.env` file:
-
-```bash
-DATABASE_URL=postgresql://<project_name>_user:<password>@localhost:5432/<project_name>_db
-REDIS_URL=redis://:<redis_password>@localhost:6379/0
-```
+Credentials are provisioned by `database-services`.
 
 ### Ports
 
-| Service  | Default Port |
-| -------- | ------------ |
-| PostgreSQL | 5432       |
-| Redis    | 6379         |
+| Service    | Container Port | Host Port |
+|------------|----------------|-----------|
+| PostgreSQL | 5432           | `<postgres_port>` |
+| Redis      | 6379           | `<redis_port>` |
+
+Host ports are configured in `.env` via `POSTGRES_PORT` and `REDIS_PORT`.
