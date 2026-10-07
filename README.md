@@ -10,10 +10,17 @@ New database technologies can be added as future projects introduce different st
 
 ## 🔧 Initial Services
 
-* 🐘 **PostgreSQL 18.x** — Shared relational database infrastructure with an isolated database for each project.
-* 🔴 **Redis 8.x** — Shared in-memory data infrastructure with project-level isolation.
+* 🐘 **PostgreSQL 18.6** — Shared relational database infrastructure with an isolated database for each project.
+* 🔴 **Redis 8.10.2** — Shared in-memory data infrastructure with project-level isolation.
 
-> **Note:** PostgreSQL and Redis use Docker major-version tags (`postgres:18-alpine`, `redis:8-alpine`). This intentionally allows minor and patch releases within the selected major version to be updated through the Docker image lifecycle. Major-version upgrades are performed explicitly as project maintenance updates.
+### Pinned Versions
+
+| Technology | Exact version | Image tag |
+|------------|---------------|-----------|
+| PostgreSQL | 18.6 | `postgres:18.6-alpine` |
+| Redis      | 8.10.2 | `redis:8.10.2-alpine` |
+
+> **Note:** Image versions are pinned to exact patch releases in `docker-compose.yml`, so every project integrating this service always gets the same PostgreSQL and Redis version. Ambiguous tags (`latest`, `18`, `8`) are not used. Patch/minor upgrades are explicit maintenance updates that edit `docker-compose.yml`; major-version upgrades (PostgreSQL 19, Redis 9) are performed only as deliberate project maintenance updates.
 
 ## 🔒 Isolation Model
 

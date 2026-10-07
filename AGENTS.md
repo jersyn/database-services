@@ -17,10 +17,22 @@ docker compose ps
 
 ## Architecture
 
-- **PostgreSQL 18.x**: Shared instance with isolated databases per project (docker-compose uses `postgres:18-alpine`)
-- **Redis 8.x**: Shared instance with password authentication (docker-compose uses `redis:8-alpine`)
-- Versions use major-version Docker tags; concrete minor/patch versions may change within the selected major version. Major-version upgrades are explicit project maintenance updates.
+- **PostgreSQL 18.6**: Shared instance with isolated databases per project (docker-compose uses `postgres:18.6-alpine`)
+- **Redis 8.10.2**: Shared instance with password authentication (docker-compose uses `redis:8.10.2-alpine`)
 - **PostgreSQL project isolation**: Each project gets `{project_name}_db` database and `{project_name}_user` role
+
+## Pinned Versions
+
+Exact image tags are pinned in `docker-compose.yml`, which is the single source of truth.
+
+| Technology | Exact version | Image tag |
+|------------|---------------|-----------|
+| PostgreSQL | 18.6 | `postgres:18.6-alpine` |
+| Redis      | 8.10.2 | `redis:8.10.2-alpine` |
+
+- Never use ambiguous tags (`latest`, `18`, `8`); consuming projects must always get the same version.
+- Patch/minor upgrades are explicit maintenance updates that edit `docker-compose.yml`.
+- Major-version upgrades (PostgreSQL 19, Redis 9) are out of scope for routine updates.
 
 ## Environment Variables
 
